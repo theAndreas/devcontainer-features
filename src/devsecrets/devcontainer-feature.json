@@ -1,6 +1,6 @@
 {
     "id": "devsecrets",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "name": "Encrypted secrets shared by every dev container",
     "description": "Installs fnox and age and the devsecrets command. Secrets are encrypted with an age key; key and secrets live in one volume that every dev container shares, and every interactive shell gets them as environment variables.",
     "documentationURL": "https://github.com/theandreas/devcontainer-features/tree/main/src/devsecrets",
