@@ -93,8 +93,11 @@ format can leave the secrets unreadable (age 1.4's post-quantum keys did, for fn
 pinned version needs its sums for amd64 and arm64 in `PINNED`.
 
 ai-tools and devsecrets ask GitHub's API for each `latest`, which allows an address 60 requests
-an hour. When the build's environment has a `GITHUB_TOKEN`, from the base image for instance, the
-requests carry it and fall under its limit.
+an hour. When the build's environment has a `GITHUB_TOKEN`, the requests carry it and fall under
+its limit; a token GitHub refuses is dropped. The tests here put the job's token, which can only
+read and expires with the job, into a base image that never leaves the runner. Do not do that with
+a personal token: an `ENV` stays in the image's config, where `docker inspect` shows it to anyone
+who gets the image, and in the environment of every process in the container.
 
 ## Test and release
 
