@@ -47,8 +47,18 @@ Before the features are published, a project can use a copy of `src/<id>` as a l
 The state is in `/var/lib/ai-tools`: `CLAUDE_CONFIG_DIR`, `CODEX_HOME` and `GH_CONFIG_DIR` point
 there, and `~/.config/opencode` and `~/.local/share/opencode` link there.
 
-VS Code gets the extensions of Claude Code, Codex (`openai.chatgpt`), OpenCode (`sst-dev.opencode`)
-and Grimoire, whatever the options say: a feature cannot make its extensions depend on them.
+The feature brings no VS Code extension: a feature's extensions cannot depend on its options, so
+each would come with its tool set to `none` too. VS Code's user settings name the ones wanted for
+every dev container:
+
+```json
+"dev.containers.defaultExtensions": [
+    "anthropic.claude-code",      // Claude Code
+    "openai.chatgpt",             // Codex, with a CLI of its own
+    "sst-dev.opencode",           // OpenCode
+    "grimoire-rs.grimoire-vscode" // Grimoire
+]
+```
 
 A package added with `grim add --global` in one container is in the shared config at once, and
 for Claude Code, Codex and OpenCode at once too, as their directories are in the volume. The
