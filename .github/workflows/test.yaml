@@ -32,6 +32,21 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
       - run: devcontainer features test --skip-scenarios --features ${{ matrix.feature }} --base-image features-test-base .
 
+  # The pinned fnox and age of devsecrets: every checksum that of the release asset, which carries
+  # its maintainers' signature.
+  pins:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - run: .github/scripts/update-devsecrets.sh --check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+
   shellcheck:
     runs-on: ubuntu-latest
     steps:
