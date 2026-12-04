@@ -8,11 +8,11 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     permissions:
+      # contents: the tag feature_<id>_<version> the action sets; packages: ghcr.io.
       contents: write
       packages: write
-      pull-requests: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: devcontainers/action@v1
         with:
           publish-features: "true"

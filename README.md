@@ -70,8 +70,10 @@ devsecrets rm GITHUB_TOKEN
 devsecrets purge                # the key and every secret, for good
 ```
 
-A secret is in the environment of interactive shells (bash and zsh, from the next prompt on), not
-in that of VS Code's extensions. The key is a classic X25519 age key, not the post-quantum one
+A secret is in the environment of interactive shells (bash and zsh). VS Code reads the
+environment for its server and extensions through an interactive login shell (`userEnvProbe`,
+`loginInteractiveShell` by default), so after the first reconnect extensions see the secrets as
+well; `"userEnvProbe": "none"` in `devcontainer.json` keeps them to the terminals. The key is a classic X25519 age key, not the post-quantum one
 age 1.4 makes by default, which fnox 1.51 cannot read. The key is in the same volume as the secrets: the encryption keeps
 them out of a backup or a copy of the config, not away from anyone who can read the volume.
 

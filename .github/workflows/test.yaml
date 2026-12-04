@@ -16,12 +16,12 @@ jobs:
           - mcr.microsoft.com/devcontainers/base:ubuntu
           - mcr.microsoft.com/devcontainers/base:debian
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: npm install -g @devcontainers/cli
       - run: devcontainer features test --skip-scenarios --features ${{ matrix.feature }} --base-image ${{ matrix.image }} .
 
   shellcheck:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: shellcheck -x src/*/install.sh src/ai-tools/post-create.sh src/ai-tools/ai-tools src/devsecrets/devsecrets

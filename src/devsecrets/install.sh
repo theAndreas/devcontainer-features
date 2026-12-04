@@ -79,8 +79,8 @@ install_age() {
     local version="$1" tag sha256=""
     if [ "${version}" = latest ]; then tag="$(latest_tag FiloSottile/age)"; else tag="v${version}"; sha256="$(pinned age "${version}")"; fi
     fetch FiloSottile/age "${tag}" "age-${tag}-linux-${ARCH}.tar.gz" "${sha256}" /tmp/age.tar.gz
-    # Every binary of the release: age-keygen makes post-quantum keys from 1.4 on, and fnox
-    # encrypts for those through age-plugin-pq.
+    # Every binary of the release, the plugins among them, so that a post-quantum recipient
+    # works once fnox reads such keys; devsecrets itself makes a classic one.
     tar -xzf /tmp/age.tar.gz -C /tmp age
     find /tmp/age -maxdepth 1 -type f -perm -u+x -exec install -m 0755 {} /usr/local/bin/ \;
     rm -rf /tmp/age.tar.gz /tmp/age
