@@ -48,9 +48,16 @@ need() {
     fi
 }
 
+# GitHub's API on PATH of a repository: with GITHUB_TOKEN, when the build has one, under the
+# token's rate limit rather than the 60 requests an hour an address gets without one.
+api() {
+    curl -fsSL -H "Accept: application/vnd.github+json" \
+        ${GITHUB_TOKEN:+-H "Authorization: Bearer ${GITHUB_TOKEN}"} "https://api.github.com/repos/$1"
+}
+
 # The tag of the newest release of REPO.
 latest_tag() {
-    curl -fsSL "https://api.github.com/repos/$1/releases/latest" | jq -r .tag_name
+    api "$1/releases/latest" | jq -r .tag_name
 }
 
 # Downloads ASSET of release TAG of REPO to FILE, and checks it against SHA256, or, when that is
@@ -58,7 +65,7 @@ latest_tag() {
 fetch() {
     local repo="$1" tag="$2" asset="$3" sha256="$4" file="$5"
     if [ -z "${sha256}" ]; then
-        sha256="$(curl -fsSL "https://api.github.com/repos/${repo}/releases/tags/${tag}" |
+        sha256="$(api "${repo}/releases/tags/${tag}" |
             jq -r --arg name "${asset}" '.assets[] | select(.name == $name) | .digest' | sed 's/^sha256://')"
         [ -n "${sha256}" ] && [ "${sha256}" != null ] || {
             echo "ai-tools: no digest for ${asset} of ${repo} ${tag}" >&2; exit 1
