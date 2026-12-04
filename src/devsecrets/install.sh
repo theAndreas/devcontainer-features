@@ -39,10 +39,20 @@ need() {
 }
 
 # GitHub's API on PATH of a repository: with GITHUB_TOKEN, when the build has one, under the
-# token's rate limit rather than the 60 requests an hour an address gets without one.
+# token's rate limit rather than the 60 requests an hour an address gets without one. A token
+# GitHub refuses, expired or for another host, does not fail the build: the request goes again
+# without it.
 api() {
-    curl -fsSL -H "Accept: application/vnd.github+json" \
-        ${GITHUB_TOKEN:+-H "Authorization: Bearer ${GITHUB_TOKEN}"} "https://api.github.com/repos/$1"
+    local url="https://api.github.com/repos/$1" out
+    if [ -n "${GITHUB_TOKEN:-}" ]; then
+        if out="$(curl -fsSL -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${GITHUB_TOKEN}" "${url}")"; then
+            printf '%s\n' "${out}"
+            return
+        fi
+        echo "devsecrets: GitHub's API failed with GITHUB_TOKEN; once more without it" >&2
+    fi
+    curl -fsSL -H "Accept: application/vnd.github+json" "${url}"
 }
 
 latest_tag() {
