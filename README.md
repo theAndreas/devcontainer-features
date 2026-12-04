@@ -92,6 +92,10 @@ OpenCode and grim default to `latest`; fnox and age stay pinned, as a change of 
 format can leave the secrets unreadable (age 1.4's post-quantum keys did, for fnox 1.51). A new
 pinned version needs its sums for amd64 and arm64 in `PINNED`.
 
+ai-tools asks GitHub's API for each `latest`, which allows an address 60 requests an hour. When
+the build's environment has a `GITHUB_TOKEN`, from the base image for instance, the requests carry
+it and fall under its limit.
+
 ## Test and release
 
 ```sh

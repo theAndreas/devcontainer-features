@@ -1,6 +1,6 @@
 {
     "id": "ai-tools",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "name": "AI coding tools with shared logins",
     "description": "Installs OpenAI Codex CLI, OpenCode and Grimoire (optionally Claude Code, natively) and keeps the logins of Claude Code, Codex, OpenCode and gh, and Grimoire's global skills, in one volume that every dev container shares, so that a rebuild or a new project needs no new login.",
     "documentationURL": "https://github.com/theandreas/devcontainer-features/tree/main/src/ai-tools",
