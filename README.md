@@ -92,6 +92,12 @@ OpenCode and grim default to `latest`; fnox and age stay pinned, as a change of 
 format can leave the secrets unreadable (age 1.4's post-quantum keys did, for fnox 1.51). A new
 pinned version needs its sums for amd64 and arm64 in `PINNED`.
 
+The pins of fnox and age are raised by a weekly pull request (`update-devsecrets.yaml`), and every
+test run checks them again. A pin's checksum is that of a release asset that carries its
+maintainers' signature, which GitHub cannot make: fnox's SLSA provenance, signed through Sigstore
+by its release workflow at the tag, and age's [Sigsum proof](https://github.com/FiloSottile/age/blob/main/SIGSUM.md),
+signed with Filippo Valsorda's keys. `latest` has the digest GitHub records, and nothing more.
+
 ai-tools and devsecrets ask GitHub's API for each `latest`, which allows an address 60 requests
 an hour. When the build's environment has a `GITHUB_TOKEN`, the requests carry it and fall under
 its limit; a token GitHub refuses is dropped. The tests here put the job's token, which can only
