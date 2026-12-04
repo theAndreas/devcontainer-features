@@ -24,4 +24,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - run: shellcheck -x src/*/install.sh src/ai-tools/post-create.sh src/ai-tools/ai-tools src/devsecrets/devsecrets
+      - run: shellcheck -x src/*/install.sh src/ai-tools/post-create.sh src/ai-tools/ai-tools src/devsecrets/devsecrets .github/scripts/update-devsecrets.sh
