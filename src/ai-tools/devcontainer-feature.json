@@ -1,8 +1,8 @@
 {
     "id": "ai-tools",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "name": "AI coding tools with shared logins",
-    "description": "Installs OpenAI Codex CLI and OpenCode (optionally Claude Code, natively) and keeps the logins of Claude Code, Codex, OpenCode and gh in one volume that every dev container shares, so that a rebuild or a new project needs no new login.",
+    "description": "Installs OpenAI Codex CLI, OpenCode and Grimoire (optionally Claude Code, natively) and keeps the logins of Claude Code, Codex, OpenCode and gh, and Grimoire's global skills, in one volume that every dev container shares, so that a rebuild or a new project needs no new login.",
     "documentationURL": "https://github.com/theandreas/devcontainer-features/tree/main/src/ai-tools",
     "options": {
         "claude": {
@@ -13,15 +13,26 @@
         },
         "codex": {
             "type": "string",
-            "proposals": ["0.174.0", "latest", "none"],
-            "default": "0.174.0",
-            "description": "OpenAI Codex CLI release: the pinned default, 'latest' or 'none'."
+            "proposals": ["latest", "0.174.0", "none"],
+            "default": "latest",
+            "description": "OpenAI Codex CLI release: 'latest', checked against the SHA-256 GitHub records for the asset; a version with a checksum in install.sh; or 'none'."
         },
         "opencode": {
             "type": "string",
-            "proposals": ["2.4.4", "latest", "none"],
-            "default": "2.4.4",
-            "description": "OpenCode release: the pinned default, 'latest' or 'none'."
+            "proposals": ["latest", "2.4.4", "none"],
+            "default": "latest",
+            "description": "OpenCode release: 'latest', checked against the SHA-256 GitHub records for the asset; a version with a checksum in install.sh; or 'none'."
+        },
+        "grim": {
+            "type": "string",
+            "proposals": ["latest", "0.17.0", "none"],
+            "default": "latest",
+            "description": "Grimoire (grim) release: 'latest', checked against the SHA-256 GitHub records for the asset; a version with a checksum in install.sh; or 'none'."
+        },
+        "grimPackages": {
+            "type": "string",
+            "default": "ghcr.io/theandreas/agent-skills/implementation-loop:1",
+            "description": "Comma-separated grim references the global Grimoire config declares when the shared volume has none yet; installed for every client on each new container. Empty for none."
         }
     },
     // One volume for every container, under a fixed name: a login made in one is there in all.
@@ -31,7 +42,8 @@
         "AI_TOOLS_STATE": "/var/lib/ai-tools",
         "CLAUDE_CONFIG_DIR": "/var/lib/ai-tools/claude",
         "CODEX_HOME": "/var/lib/ai-tools/codex",
-        "GH_CONFIG_DIR": "/var/lib/ai-tools/gh"
+        "GH_CONFIG_DIR": "/var/lib/ai-tools/gh",
+        "GRIM_HOME": "/var/lib/ai-tools/grimoire"
     },
     "mounts": [
         {
@@ -46,7 +58,7 @@
     "postAttachCommand": "gh auth status >/dev/null 2>&1 && gh auth setup-git || true",
     "customizations": {
         "vscode": {
-            "extensions": ["anthropic.claude-code", "openai.chatgpt"]
+            "extensions": ["anthropic.claude-code", "openai.chatgpt", "grimoire-rs.grimoire-vscode"]
         }
     },
     "installsAfter": [

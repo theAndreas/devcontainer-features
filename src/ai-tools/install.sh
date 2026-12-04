@@ -1,26 +1,32 @@
 #!/usr/bin/env bash
 #
-# ai-tools: Codex and OpenCode from their GitHub releases, each checked against a SHA-256 before it
+# ai-tools: Codex, OpenCode and grim from their GitHub releases, each checked against a SHA-256 before it
 # is unpacked, and Claude Code, when asked for, through Anthropic's native installer. The state
 # directory that the volume covers is made here, so that the empty volume takes its owner from it.
 
 set -euo pipefail
 
 CLAUDE="${CLAUDE:-none}"
-CODEX="${CODEX:-0.174.0}"
-OPENCODE="${OPENCODE:-2.4.4}"
+# latest by default: these tools move fast, and each download is still checked, against the
+# digest GitHub records for the asset. A version from PINNED below is checked against its own sum.
+CODEX="${CODEX:-latest}"
+OPENCODE="${OPENCODE:-latest}"
+GRIM="${GRIM:-latest}"
+GRIM_PACKAGES="${GRIMPACKAGES-ghcr.io/theandreas/agent-skills/implementation-loop:1}"
 
 REMOTE_USER="${_REMOTE_USER:-root}"
 REMOTE_HOME="${_REMOTE_USER_HOME:-/root}"
 STATE=/var/lib/ai-tools
 SHARE=/usr/local/share/ai-tools
 
-# The checksums of the pinned defaults. 'latest' takes the digest GitHub records for the asset.
+# The checksums of the versions that can be pinned through the options.
 declare -A PINNED=(
     [codex/0.174.0/amd64]=f724403204e9c42ce4d4f7d4a3de15b1d7aadb267cd0dd86e1f8d6e6da54aca1
     [codex/0.174.0/arm64]=0e9d1672dababe7ff0acdb78126d44faefaba7481805e7f1adad6f96e371275f
     [opencode/2.4.4/amd64]=c70a43cb2fbbf9724aaba2c7fa47124f5af434f382083fab01508e08ed51c93c
     [opencode/2.4.4/arm64]=dabc62db332545a43a8fa176fefd99294527ddf44d882772a6a9b527430a2e9a
+    [grim/0.17.0/amd64]=4b4e3457decb4f09e6760fdd33612462ac0e2123ad022eac68940bf330563058
+    [grim/0.17.0/arm64]=0922e6ec8db02ca1139ef1b380db2d9709eb4b323f617dab1882bb22d2fc9c2f
 )
 
 ARCH="$(dpkg --print-architecture 2>/dev/null || uname -m)"
@@ -94,6 +100,22 @@ install_opencode() {
     echo "ai-tools: opencode ${version}"
 }
 
+install_grim() {
+    local version="$1" tag triple sha256=""
+    if [ "${version}" = latest ]; then
+        tag="$(latest_tag grimoire-rs/grimoire)"; version="${tag#v}"
+    else
+        tag="v${version}"; sha256="${PINNED[grim/${version}/${ARCH}]:-}"
+        [ -n "${sha256}" ] || { echo "ai-tools: no pinned checksum for grim ${version}; use 'latest'" >&2; exit 1; }
+    fi
+    triple="$([ "${ARCH}" = amd64 ] && echo x86_64 || echo aarch64)-unknown-linux-musl"
+    fetch grimoire-rs/grimoire "${tag}" "grimoire-${triple}.tar.gz" "${sha256}" /tmp/grim.tar.gz
+    tar -xzf /tmp/grim.tar.gz -C /tmp "grimoire-${triple}/grim"
+    install -m 0755 "/tmp/grimoire-${triple}/grim" /usr/local/bin/grim
+    rm -rf /tmp/grim.tar.gz "/tmp/grimoire-${triple}"
+    echo "ai-tools: grim ${version}"
+}
+
 # Anthropic's installer puts the binary into the remote user's ~/.local/bin, which is what lets
 # it update itself; installed as root, every update would fail.
 install_claude() {
@@ -106,10 +128,13 @@ install_claude() {
 need curl jq tar
 [ "${CODEX}" = none ] || install_codex "${CODEX}"
 [ "${OPENCODE}" = none ] || install_opencode "${OPENCODE}"
+[ "${GRIM}" = none ] || install_grim "${GRIM}"
 [ "${CLAUDE}" = none ] || install_claude "${CLAUDE}"
 
 install -d -o "${REMOTE_USER}" -g "$(id -gn "${REMOTE_USER}")" -m 0700 "${STATE}"
 install -d -m 0755 "${SHARE}"
 sed -e "s|@REMOTE_USER@|${REMOTE_USER}|g" "$(dirname "$0")/post-create.sh" >"${SHARE}/post-create.sh"
 chmod 0755 "${SHARE}/post-create.sh"
+# What the global Grimoire config declares when the volume has none yet, one reference a line.
+tr ',' '\n' <<<"${GRIM_PACKAGES}" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e '/^$/d' >"${SHARE}/grim-packages"
 install -m 0755 "$(dirname "$0")/ai-tools" /usr/local/bin/ai-tools

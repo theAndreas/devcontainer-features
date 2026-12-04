@@ -17,7 +17,7 @@ fi
 chmod 0700 "${STATE}"
 
 # 0700 each: they hold credentials, and gh refuses a config directory others can enter.
-for dir in claude codex gh opencode/config opencode/share; do
+for dir in claude codex gh grimoire opencode/config opencode/share; do
     mkdir -p "${STATE}/${dir}"
     chmod 0700 "${STATE}/${dir}"
 done
@@ -39,3 +39,21 @@ link() {
 link "${HOME}/.config/opencode" "${STATE}/opencode/config"
 link "${HOME}/.local/share/opencode" "${STATE}/opencode/share"
 
+
+# Grimoire's global skills, rules and agents, for every client whose directory is there. The
+# volume holds the config and the lock, so a package added in one container comes to the next
+# one too; the first container declares the default packages. Offline, the container is made
+# all the same, and `grim install --global` catches up later.
+if command -v grim >/dev/null; then
+    export GRIM_HOME="${GRIM_HOME:-${STATE}/grimoire}"
+    if [ ! -s "${GRIM_HOME}/grimoire.toml" ]; then
+        # Named, not detected: grim does not take OpenCode's linked config directory for an
+        # installed client.
+        grim config set --global options.clients claude,codex,opencode >/dev/null
+        while read -r ref; do
+            grim add --global --no-install "${ref}" ||
+                echo "ai-tools: grim could not add ${ref}" >&2
+        done </usr/local/share/ai-tools/grim-packages
+    fi
+    grim install --global || echo "ai-tools: grim install --global failed; run it again later" >&2
+fi

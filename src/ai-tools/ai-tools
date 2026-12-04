@@ -25,12 +25,13 @@ logged_in() {
         codex) [ -s "${CODEX_HOME:-${STATE}/codex}/auth.json" ] ;;
         opencode) [ -s "${HOME}/.local/share/opencode/auth.json" ] ;;
         gh) gh auth status >/dev/null 2>&1 ;;
+        grim) [ -s "${GRIM_HOME:-${STATE}/grimoire}/grimoire.toml" ] ;;
     esac
 }
 
 status() {
     printf '%-10s %-40s %s\n' TOOL VERSION LOGIN
-    for tool in claude codex opencode gh; do
+    for tool in claude codex opencode gh grim; do
         local login=no
         logged_in "${tool}" && login=yes
         printf '%-10s %-40s %s\n' "${tool}" "$(version "${tool}" --version)" "${login}"

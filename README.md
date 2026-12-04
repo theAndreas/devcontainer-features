@@ -6,7 +6,7 @@ dev container using the feature mounts.
 
 | Feature | What it does |
 |---|---|
-| [`ai-tools`](src/ai-tools) | Installs the OpenAI Codex CLI and OpenCode, and optionally Claude Code through Anthropic's native installer. Keeps the logins of Claude Code, Codex, OpenCode and gh in the volume `devcontainer-ai-tools`. `ai-tools` shows what is installed and logged in. |
+| [`ai-tools`](src/ai-tools) | Installs the OpenAI Codex CLI, OpenCode and Grimoire, and optionally Claude Code through Anthropic's native installer. Keeps the logins of Claude Code, Codex, OpenCode and gh, and Grimoire's global skills, in the volume `devcontainer-ai-tools`. `ai-tools` shows what is installed and logged in. |
 | [`devsecrets`](src/devsecrets) | Installs [fnox](https://fnox.jdx.dev/) and [age](https://age-encryption.org). Secrets are encrypted with an age key; the key and the encrypted secrets live in the volume `devcontainer-devsecrets`, and every interactive shell gets them as environment variables. `devsecrets set NAME` stores one. |
 
 ## Use
@@ -39,11 +39,18 @@ Before the features are published, a project can use a copy of `src/<id>` as a l
 | Option | Default | |
 |---|---|---|
 | `claude` | `none` | `stable`, `latest` or a version: Claude Code through Anthropic's native installer, in the remote user's `~/.local/bin`, so that it updates itself. `none` leaves Claude Code to the official feature. |
-| `codex` | `0.174.0` | the pinned release, `latest` or `none` |
-| `opencode` | `2.4.4` | the pinned release, `latest` or `none` |
+| `codex` | `latest` | `latest`, `0.174.0` or `none` |
+| `opencode` | `latest` | `latest`, `2.4.4` or `none` |
+| `grim` | `latest` | `latest`, `0.17.0` or `none`: [Grimoire](https://grimoire.rs), with `GRIM_HOME` in the volume |
+| `grimPackages` | `ghcr.io/theandreas/agent-skills/implementation-loop:1` | comma-separated grim references the global config declares when the volume has none yet; `grim install --global` runs in every new container |
 
 The state is in `/var/lib/ai-tools`: `CLAUDE_CONFIG_DIR`, `CODEX_HOME` and `GH_CONFIG_DIR` point
 there, and `~/.config/opencode` and `~/.local/share/opencode` link there.
+
+A package added with `grim add --global` in one container is in the shared config at once, and
+for Claude Code, Codex and OpenCode at once too, as their directories are in the volume. The
+shared skill pool `~/.agents/skills` belongs to the container: another container that is
+already running gets it with `grim install --global`.
 
 ```sh
 ai-tools                 # what is installed and logged in
@@ -79,8 +86,10 @@ them out of a backup or a copy of the config, not away from anyone who can read 
 
 ## Checksums
 
-Every download is checked against a SHA-256 before it is unpacked: the pinned versions against
-the sums in `install.sh`, `latest` against the digest GitHub records for the release asset. A new
+Every download is checked against a SHA-256 before it is unpacked: a pinned version against the
+sums in `install.sh`, `latest` against the digest GitHub records for the release asset. Codex,
+OpenCode and grim default to `latest`; fnox and age stay pinned, as a change of their key
+format can leave the secrets unreadable (age 1.4's post-quantum keys did, for fnox 1.51). A new
 pinned version needs its sums for amd64 and arm64 in `PINNED`.
 
 ## Test and release
