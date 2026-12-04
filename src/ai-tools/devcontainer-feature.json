@@ -1,0 +1,57 @@
+{
+    "id": "ai-tools",
+    "version": "1.0.0",
+    "name": "AI coding tools with shared logins",
+    "description": "Installs OpenAI Codex CLI and OpenCode (optionally Claude Code, natively) and keeps the logins of Claude Code, Codex, OpenCode and gh in one volume that every dev container shares, so that a rebuild or a new project needs no new login.",
+    "documentationURL": "https://github.com/theandreas/devcontainer-features/tree/main/src/ai-tools",
+    "options": {
+        "claude": {
+            "type": "string",
+            "proposals": ["none", "stable", "latest"],
+            "default": "none",
+            "description": "Claude Code through Anthropic's native installer, as the remote user, so that it updates itself: 'stable', 'latest' or a version. 'none' leaves it to ghcr.io/anthropics/devcontainer-features/claude-code."
+        },
+        "codex": {
+            "type": "string",
+            "proposals": ["0.174.0", "latest", "none"],
+            "default": "0.174.0",
+            "description": "OpenAI Codex CLI release: the pinned default, 'latest' or 'none'."
+        },
+        "opencode": {
+            "type": "string",
+            "proposals": ["2.4.4", "latest", "none"],
+            "default": "2.4.4",
+            "description": "OpenCode release: the pinned default, 'latest' or 'none'."
+        }
+    },
+    // One volume for every container, under a fixed name: a login made in one is there in all.
+    // The tools find their state there through these variables; OpenCode, which has none, through
+    // links that post-create.sh sets.
+    "containerEnv": {
+        "AI_TOOLS_STATE": "/var/lib/ai-tools",
+        "CLAUDE_CONFIG_DIR": "/var/lib/ai-tools/claude",
+        "CODEX_HOME": "/var/lib/ai-tools/codex",
+        "GH_CONFIG_DIR": "/var/lib/ai-tools/gh"
+    },
+    "mounts": [
+        {
+            "source": "devcontainer-ai-tools",
+            "target": "/var/lib/ai-tools",
+            "type": "volume"
+        }
+    ],
+    "postCreateCommand": "/usr/local/share/ai-tools/post-create.sh",
+    // git signs in to GitHub through gh, once gh has a login. On every attach, after VS Code has
+    // copied the host's .gitconfig in.
+    "postAttachCommand": "gh auth status >/dev/null 2>&1 && gh auth setup-git || true",
+    "customizations": {
+        "vscode": {
+            "extensions": ["anthropic.claude-code", "openai.chatgpt"]
+        }
+    },
+    "installsAfter": [
+        "ghcr.io/devcontainers/features/common-utils",
+        "ghcr.io/anthropics/devcontainer-features/claude-code",
+        "ghcr.io/devcontainers/features/github-cli"
+    ]
+}

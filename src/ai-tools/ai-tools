@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+#
+# ai-tools: what is installed, which logins the shared volume holds, and the login of one tool.
+
+set -euo pipefail
+
+STATE="${AI_TOOLS_STATE:-/var/lib/ai-tools}"
+
+usage() {
+    cat <<EOF
+Usage: ai-tools [status]       installed tools and their logins
+       ai-tools login TOOL     log in: claude, codex, opencode or gh
+       ai-tools logout TOOL    remove that tool's login from the shared volume
+
+The logins live in ${STATE}, the volume devcontainer-ai-tools,
+which every dev container with this feature shares.
+EOF
+}
+
+version() { command -v "$1" >/dev/null && "$@" 2>/dev/null | head -n 1 || echo "not installed"; }
+
+logged_in() {
+    case "$1" in
+        claude) [ -s "${CLAUDE_CONFIG_DIR:-${STATE}/claude}/.credentials.json" ] ;;
+        codex) [ -s "${CODEX_HOME:-${STATE}/codex}/auth.json" ] ;;
+        opencode) [ -s "${HOME}/.local/share/opencode/auth.json" ] ;;
+        gh) gh auth status >/dev/null 2>&1 ;;
+    esac
+}
+
+status() {
+    printf '%-10s %-40s %s\n' TOOL VERSION LOGIN
+    for tool in claude codex opencode gh; do
+        local login=no
+        logged_in "${tool}" && login=yes
+        printf '%-10s %-40s %s\n' "${tool}" "$(version "${tool}" --version)" "${login}"
+    done
+    echo
+    echo "State: ${STATE}"
+}
+
+login() {
+    case "$1" in
+        claude) claude /login ;;
+        codex) codex login --device-auth ;;
+        opencode) opencode auth login ;;
+        gh) gh auth login --hostname github.com --git-protocol https --web && gh auth setup-git ;;
+        *) usage >&2; exit 2 ;;
+    esac
+}
+
+logout() {
+    case "$1" in
+        claude) rm -f "${CLAUDE_CONFIG_DIR:-${STATE}/claude}/.credentials.json" ;;
+        codex) codex logout ;;
+        opencode) rm -f "${HOME}/.local/share/opencode/auth.json" ;;
+        gh) gh auth logout --hostname github.com ;;
+        *) usage >&2; exit 2 ;;
+    esac
+}
+
+case "${1:-status}" in
+    status) status ;;
+    login) login "${2:-}" ;;
+    logout) logout "${2:-}" ;;
+    -h | --help | help) usage ;;
+    *) usage >&2; exit 2 ;;
+esac

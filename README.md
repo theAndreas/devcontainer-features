@@ -1,0 +1,94 @@
+# Dev Container Features
+
+Two [Dev Container Features](https://containers.dev/implementors/features/) that keep logins and
+secrets across rebuilds and across projects: each keeps its state in one named volume that every
+dev container using the feature mounts.
+
+| Feature | What it does |
+|---|---|
+| [`ai-tools`](src/ai-tools) | Installs the OpenAI Codex CLI and OpenCode, and optionally Claude Code through Anthropic's native installer. Keeps the logins of Claude Code, Codex, OpenCode and gh in the volume `devcontainer-ai-tools`. `ai-tools` shows what is installed and logged in. |
+| [`devsecrets`](src/devsecrets) | Installs [fnox](https://fnox.jdx.dev/) and [age](https://age-encryption.org). Secrets are encrypted with an age key; the key and the encrypted secrets live in the volume `devcontainer-devsecrets`, and every interactive shell gets them as environment variables. `devsecrets set NAME` stores one. |
+
+## Use
+
+In `devcontainer.json`, beside the official features for Claude Code and gh:
+
+```jsonc
+"features": {
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/theandreas/devcontainer-features/ai-tools:1": {},
+    "ghcr.io/theandreas/devcontainer-features/devsecrets:1": {}
+}
+```
+
+Or in every dev container, through VS Code's user settings:
+
+```jsonc
+"dev.containers.defaultFeatures": {
+    "ghcr.io/theandreas/devcontainer-features/ai-tools:1": {},
+    "ghcr.io/theandreas/devcontainer-features/devsecrets:1": {}
+}
+```
+
+Before the features are published, a project can use a copy of `src/<id>` as a local feature:
+`"./ai-tools": {}` with the folder beside its `devcontainer.json`.
+
+### ai-tools
+
+| Option | Default | |
+|---|---|---|
+| `claude` | `none` | `stable`, `latest` or a version: Claude Code through Anthropic's native installer, in the remote user's `~/.local/bin`, so that it updates itself. `none` leaves Claude Code to the official feature. |
+| `codex` | `0.174.0` | the pinned release, `latest` or `none` |
+| `opencode` | `2.4.4` | the pinned release, `latest` or `none` |
+
+The state is in `/var/lib/ai-tools`: `CLAUDE_CONFIG_DIR`, `CODEX_HOME` and `GH_CONFIG_DIR` point
+there, and `~/.config/opencode` and `~/.local/share/opencode` link there.
+
+```sh
+ai-tools                 # what is installed and logged in
+ai-tools login codex     # claude, codex, opencode, gh
+```
+
+A project that keeps these logins in volumes of its own and sets `CLAUDE_CONFIG_DIR` itself (as
+embedded-cpp-template does) competes with the feature for the variable: one of the two wins,
+depending on the order the features are applied in, and the login lives there. Nothing breaks,
+but a login may have to be made once more.
+
+### devsecrets
+
+| Option | Default | |
+|---|---|---|
+| `fnox` | `1.51.0` | the pinned release or `latest` |
+| `age` | `1.4.0` | the pinned release or `latest` |
+
+```sh
+devsecrets set GITHUB_TOKEN     # asks for the value, hidden; or: ... | devsecrets set NAME
+devsecrets list
+devsecrets get GITHUB_TOKEN
+devsecrets rm GITHUB_TOKEN
+devsecrets purge                # the key and every secret, for good
+```
+
+A secret is in the environment of interactive shells (bash and zsh, from the next prompt on), not
+in that of VS Code's extensions. The key is a classic X25519 age key, not the post-quantum one
+age 1.4 makes by default, which fnox 1.51 cannot read. The key is in the same volume as the secrets: the encryption keeps
+them out of a backup or a copy of the config, not away from anyone who can read the volume.
+
+## Checksums
+
+Every download is checked against a SHA-256 before it is unpacked: the pinned versions against
+the sums in `install.sh`, `latest` against the digest GitHub records for the release asset. A new
+pinned version needs its sums for amd64 and arm64 in `PINNED`.
+
+## Test and release
+
+```sh
+npm install -g @devcontainers/cli
+devcontainer features test --skip-scenarios --features devsecrets --base-image mcr.microsoft.com/devcontainers/base:ubuntu .
+```
+
+`.github/workflows/test.yaml` runs the same for both features on Ubuntu and Debian.
+`.github/workflows/release.yaml`, started by hand, publishes each feature whose `version` is new to
+`ghcr.io/<owner>/devcontainer-features/<id>`. A new package on ghcr.io is private: make it public
+under the package's settings, or a dev container cannot pull it without a login.

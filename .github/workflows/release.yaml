@@ -1,0 +1,22 @@
+name: Release
+# Publishes every feature whose version in devcontainer-feature.json is new to
+# ghcr.io/<owner>/devcontainer-features/<id>. Run it by hand from the Actions tab.
+on:
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: devcontainers/action@v1
+        with:
+          publish-features: "true"
+          base-path-to-features: ./src
+          generate-docs: "false"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
