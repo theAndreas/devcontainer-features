@@ -79,7 +79,7 @@ but a login may have to be made once more.
 
 | Option | Default | |
 |---|---|---|
-| `fnox` | `1.51.0` | the pinned release or `latest` |
+| `fnox` | `1.54.0` | the pinned release or `latest` |
 | `age` | `1.4.0` | the pinned release or `latest` |
 
 ```sh

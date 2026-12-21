@@ -5,7 +5,7 @@
 
 set -euo pipefail
 
-FNOX="${FNOX:-1.51.0}"
+FNOX="${FNOX:-1.54.0}"
 AGE="${AGE:-1.4.0}"
 
 REMOTE_USER="${_REMOTE_USER:-root}"
@@ -13,8 +13,8 @@ STORE=/var/lib/devsecrets
 
 # The checksums of the pinned defaults. 'latest' takes the digest GitHub records for the asset.
 declare -A PINNED=(
-    [fnox/1.51.0/amd64]=8035a2284187a7bdeb357128edabf455bbb685145ed3dca6b4f3264f3a4d88fa
-    [fnox/1.51.0/arm64]=a0f772d47161c885ca19ba143b3273ccea2dc9390668fc85a4fd9d708dbd49f9
+    [fnox/1.54.0/amd64]=a43f2e75566d591cba240662b1a1c165d0f57183e1e87df696408b5e35b8f238
+    [fnox/1.54.0/arm64]=f9db4d0b97629a67346fa90a634226697fed6bfd21e3e109aa691ca5af6be750
     [age/1.4.0/amd64]=63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd
     [age/1.4.0/arm64]=2d6f8a8c3eb30f365103993601a71fce71e57eeccf6a4c43c42192f899eab436
 )
